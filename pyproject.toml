@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eegdrift"
+version = "0.1.0"
+description = "Label-free test-time adaptation for EEG/BCI decoders on the SPD manifold, with a diagnostic that tells you when adaptation will hurt."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Esm-E Moula Chowdhury Abha", email = "esmechowdhuryabha@gmail.com" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10", "scikit-learn>=1.3"]
+keywords = ["EEG", "BCI", "brain-computer interface", "Riemannian geometry", "test-time adaptation",
+            "domain adaptation", "covariance", "tangent space", "motor imagery"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+demo = ["matplotlib>=3.7"]
+pyriemann = ["pyriemann>=0.6"]
+torch = ["torch>=2.2"]
+dev = ["pytest>=7", "matplotlib>=3.7", "pyriemann>=0.6"]
+
+[project.scripts]
+eegdrift = "eegdrift.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/EsmeAbha/eegdrift"
+Repository = "https://github.com/EsmeAbha/eegdrift"
+Issues = "https://github.com/EsmeAbha/eegdrift/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

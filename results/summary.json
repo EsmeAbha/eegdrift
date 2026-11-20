@@ -1,0 +1,29 @@
+{
+  "n_subjects": 9,
+  "n_seeds": 3,
+  "mean_gain_mu_le_tau": -0.23614326131687244,
+  "frac_negative_mu_le_tau": 0.9722222222222222,
+  "n_below": 756,
+  "mean_gain_mu_ge_4p5tau": 0.01782652361356064,
+  "frac_negative_mu_ge_4p5tau": 0.03350970017636684,
+  "n_above": 567,
+  "mean_gain_recommended": 0.014972810111698992,
+  "worst_cell_gain": -0.41280864197530864,
+  "flip_memories": [
+    1.0,
+    2.0,
+    4.0,
+    8.0,
+    16.0,
+    32.0,
+    64.0,
+    128.0,
+    256.0
+  ],
+  "fixed_mean": 0.6574074074074073,
+  "static_mean": 0.6797839506172839,
+  "inf_gain_longest_block": -0.09735082304526749,
+  "tau_longest": 72.0,
+  "cells_mu_le_tau": 28,
+  "cells_mu_le_tau_negative": 27
+}

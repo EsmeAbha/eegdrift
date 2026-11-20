@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use eegdrift, please cite the paper below (under review) and this software."
+title: "eegdrift: label-free test-time adaptation for EEG decoders on the SPD manifold"
+type: software
+authors:
+  - family-names: "Chowdhury Abha"
+    given-names: "Esm-E Moula"
+    email: "esmechowdhuryabha@gmail.com"
+version: 0.1.0
+date-released: 2026-11-20
+license: MIT
+repository-code: "https://github.com/EsmeAbha/eegdrift"
+url: "https://github.com/EsmeAbha/eegdrift"
+keywords:
+  - EEG
+  - brain-computer interface
+  - Riemannian geometry
+  - test-time adaptation
+  - domain adaptation
+preferred-citation:
+  type: article
+  title: "Adaptive tangent-space features for cross-session EEG movement-intent decoding under temporally structured test streams"
+  authors:
+    - family-names: "Chowdhury Abha"
+      given-names: "Esm-E Moula"
+  journal: "Journal of Neural Engineering"
+  status: submitted
+  year: 2026
+  notes: "Under review. Co-author list and DOI to be added on acceptance."

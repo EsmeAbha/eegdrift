@@ -1,0 +1,15 @@
+{
+  "name": "eegdrift",
+  "description": "eegdrift: label-free cross-session EEG adaptation tools for coding agents",
+  "owner": {
+    "name": "Esm-E Moula Chowdhury Abha",
+    "email": "esmechowdhuryabha@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "eegdrift",
+      "source": "./",
+      "description": "Skill + /eeg-adapt-check command: decide whether test-time adaptation will help or hurt your EEG decoder, then wire it into scikit-learn/pyRiemann."
+    }
+  ]
+}

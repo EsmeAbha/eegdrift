@@ -1,0 +1,1 @@
+🧠 Fix cross-session EEG drift without labels: causal Riemannian test-time adaptation for BCI decoders (+1.9 pts accuracy, 9/9 subjects, BNCI2014_001), plus a rule that predicts when it hurts (memory ≤ class-block length: up to −41 pts). scikit-learn compatible. Code for our JNE paper (under review).

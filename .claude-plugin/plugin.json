@@ -1,0 +1,15 @@
+{
+  "name": "eegdrift",
+  "displayName": "eegdrift: EEG cross-session adaptation check",
+  "version": "0.1.0",
+  "description": "Audit EEG/BCI pipelines for cross-session drift and predict when label-free Riemannian test-time adaptation will hurt (tau_blk vs memory rule). Adds the eeg-cross-session-check skill and /eeg-adapt-check.",
+  "author": {
+    "name": "Esm-E Moula Chowdhury Abha",
+    "email": "esmechowdhuryabha@gmail.com",
+    "url": "https://github.com/EsmeAbha"
+  },
+  "homepage": "https://github.com/EsmeAbha/eegdrift",
+  "repository": "https://github.com/EsmeAbha/eegdrift",
+  "license": "MIT",
+  "keywords": ["eeg", "bci", "brain-computer-interface", "riemannian-geometry", "test-time-adaptation", "domain-adaptation", "motor-imagery"]
+}

@@ -1,0 +1,9 @@
+A01 fixed reference: 0.799  adaptive mu=64: 0.806
+A02 fixed reference: 0.434  adaptive mu=64: 0.462
+A03 fixed reference: 0.806  adaptive mu=64: 0.819
+A04 fixed reference: 0.611  adaptive mu=64: 0.604
+A05 fixed reference: 0.455  adaptive mu=64: 0.458
+A06 fixed reference: 0.497  adaptive mu=64: 0.531
+A07 fixed reference: 0.708  adaptive mu=64: 0.743
+A08 fixed reference: 0.767  adaptive mu=64: 0.788
+A09 fixed reference: 0.764  adaptive mu=64: 0.778
