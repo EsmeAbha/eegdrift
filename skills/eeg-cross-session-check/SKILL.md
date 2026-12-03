@@ -2,7 +2,7 @@
 name: eeg-cross-session-check
 description: Audits an EEG/BCI decoding pipeline for cross-session drift and decides whether label-free test-time adaptation (a running Riemannian reference) will help or hurt, using the tau_blk-versus-memory rule. Use when the user works with EEG, BCI, motor imagery, covariance/tangent-space features, pyRiemann, MOABB, Euclidean alignment or re-centring, or asks why a decoder degrades across sessions or days, or how to adapt one without labels.
 license: MIT
-compatibility: Needs Python 3.10+ with numpy. Wiring adaptation into a pipeline needs the eegdrift package (pip install eegdrift, or from github.com/EsmeAbha/eegdrift).
+compatibility: Needs Python 3.10+ with numpy. Wiring adaptation into a pipeline needs the eegdrift package (pip install "git+https://github.com/EsmeAbha/eegdrift").
 metadata:
   author: Esm-E Moula Chowdhury Abha
   version: "0.1.0"
