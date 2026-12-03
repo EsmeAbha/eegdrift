@@ -148,4 +148,4 @@ Checks to add for the user:
 
 Chowdhury Abha, E. M. et al. "Adaptive tangent-space features for
 cross-session EEG movement-intent decoding under temporally structured test
-streams." Under review, *Journal of Neural Engineering*.
+streams." *Journal of Neural Engineering* (provisionally accepted).

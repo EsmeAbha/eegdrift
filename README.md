@@ -283,12 +283,13 @@ deep model and does not break it", not as a benchmark.
 
 ## Cite
 
-If this is useful, please cite the paper (under review) and the software. See
+If this is useful, please cite the paper (provisionally accepted, Journal of Neural Engineering) and the software. See
 [`CITATION.cff`](CITATION.cff).
 
 > Esm-E Moula Chowdhury Abha et al. *Adaptive tangent-space features for
 > cross-session EEG movement-intent decoding under temporally structured test
-> streams.* Under review, Journal of Neural Engineering.
+> streams.* Journal of Neural Engineering (provisionally accepted). Paper code:
+> [wshuv-o/calmnet](https://github.com/wshuv-o/calmnet).
 
 ## References
 

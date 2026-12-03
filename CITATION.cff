@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use eegdrift, please cite the paper below (under review) and this software."
+message: "If you use eegdrift, please cite the paper below (provisionally accepted, Journal of Neural Engineering) and this software."
 title: "eegdrift: label-free test-time adaptation for EEG decoders on the SPD manifold"
 type: software
 authors:
@@ -26,4 +26,4 @@ preferred-citation:
   journal: "Journal of Neural Engineering"
   status: submitted
   year: 2026
-  notes: "Under review. Co-author list and DOI to be added on acceptance."
+  notes: "Provisionally accepted. Co-author list and DOI to be added on publication."

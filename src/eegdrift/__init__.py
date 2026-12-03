@@ -2,7 +2,7 @@
 
 Companion code for Chowdhury Abha et al., "Adaptive tangent-space features for
 cross-session EEG movement-intent decoding under temporally structured test
-streams" (under review, Journal of Neural Engineering).
+streams" (Journal of Neural Engineering, provisionally accepted).
 """
 
 from . import spd

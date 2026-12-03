@@ -9,7 +9,7 @@ block duration ``tau_blk``, the reference spends most of each block converging
 to *that class's* mean, re-centring removes the class signal, and accuracy
 drops. The reference tracks task state instead of session drift.
 
-Rule of thumb (Chowdhury Abha et al., under review, J. Neural Eng.):
+Rule of thumb (Chowdhury Abha et al., J. Neural Eng., provisionally accepted):
 
     mu <= tau_blk   -> adaptation is expected to hurt (warning)
     mu >> tau_blk   -> the reference averages over many blocks and follows drift
