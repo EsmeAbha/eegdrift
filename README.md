@@ -1,5 +1,7 @@
 # eegdrift
 
+**Website: [eegdrift.vercel.app](https://eegdrift.vercel.app)**
+
 **Label-free, causal cross-session EEG adaptation: +1.9 points of 4-class accuracy on BNCI 2014-001 (9/9 subjects better), and a rule that predicts when adaptation hurts. When the reference memory μ ≤ τ_blk, the class-block length, 27 of 28 settings lose accuracy, by up to 41 points.**
 
 [![CI](https://github.com/EsmeAbha/eegdrift/actions/workflows/ci.yml/badge.svg)](https://github.com/EsmeAbha/eegdrift/actions/workflows/ci.yml)

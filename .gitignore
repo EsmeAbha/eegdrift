@@ -8,3 +8,5 @@ dist/
 .cache/
 *.mat
 *.npz
+
+.vercel

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eegdrift: label-free test-time adaptation for EEG decoders</title>
+<meta name="description" content="eegdrift re-centres EEG covariances at a running Riemannian reference to fix cross-session drift without labels, and ships a diagnostic that predicts when adaptation will hurt (memory at or below the class-block length). scikit-learn compatible. MIT.">
+<link rel="canonical" href="https://eegdrift.vercel.app/">
+<meta name="theme-color" content="#0e0f1f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f6fb" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="eegdrift: label-free cross-session EEG adaptation, and when it hurts">
+<meta property="og:description" content="+1.9 points of 4-class accuracy on BNCI 2014-001 (9/9 subjects better), causal and label-free. When memory μ ≤ τ_blk, 27 of 28 settings lose accuracy, by up to 41 points. From a paper provisionally accepted at the Journal of Neural Engineering.">
+<meta property="og:url" content="https://eegdrift.vercel.app/">
+<meta property="og:image" content="https://eegdrift.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"eegdrift","description":"Label-free test-time adaptation for EEG/BCI decoders on the SPD manifold, with a diagnostic that tells you when adaptation will hurt.","codeRepository":"https://github.com/EsmeAbha/eegdrift","programmingLanguage":"Python","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Esm-E Moula Chowdhury Abha","url":"https://github.com/EsmeAbha"}}
+</script>
+<style>
+:root{color-scheme:light dark;
+  --bg:#f6f6fb;--card:#fff;--fg:#151628;--muted:#50536b;--line:#dcdcea;--ind:#4338ca;--teal:#0f766e;--neg:153,27,27;--pos:29,78,216;
+  --term:#12132a;--tfg:#e4e5f5;--dim:#8c8fb0;--ok:#7ee0b5;--hi:#ff8f80;--mid:#ffd27a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0f1f;--card:#17182e;--fg:#ecedf8;--muted:#aeb1cc;--line:#2a2c4a;--ind:#a5b4fc;--teal:#5eead4;--neg:220,70,60;--pos:96,150,255;--term:#08091a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 var(--sans)}
+a{color:var(--ind)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--fg);color:var(--bg);padding:6px 10px;z-index:9}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0;font-size:15px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--fg);text-decoration:none;font-size:1.15rem}
+.brand svg{width:34px;height:20px}
+.top nav a{color:var(--muted);text-decoration:none;margin-left:18px}
+@media (max-width:640px){.top nav a:not(:last-child){display:none}}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em}
+.badge{display:inline-block;font-size:13.5px;padding:5px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.badge b{color:var(--teal)}
+.hero{padding:40px 0 30px}
+.hero h1{font-size:clamp(2.1rem,5vw,3.5rem);line-height:1.08;margin:.4em 0 .35em;max-width:900px}
+.hero h1 em{font-style:italic;color:var(--ind)}
+.lede{font-size:1.18rem;color:var(--muted);max-width:780px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0 8px}
+@media (max-width:760px){.nums{grid-template-columns:1fr}}
+.n{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.n b{display:block;font-family:var(--serif);font-size:2.3rem;line-height:1.1;color:var(--ind)}
+.n.bad b{color:rgb(var(--neg))}
+.n span{font-size:14.5px;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid var(--line);color:var(--fg);background:var(--card)}
+.btn.p{background:var(--ind);border-color:var(--ind);color:#fff}
+@media (prefers-color-scheme:dark){.btn.p{color:#0e0f1f}}
+section{padding:44px 0;border-top:1px solid var(--line)}
+h2{font-size:2rem;margin:0 0 .4em}
+h3{font-size:1.25rem;margin:1.3em 0 .4em}
+p{max-width:790px}
+.fine{font-size:14px;color:var(--muted)}
+blockquote.rule{margin:20px 0;padding:18px 22px;border-left:4px solid var(--ind);background:var(--card);border-radius:0 12px 12px 0;font-family:var(--serif);font-size:1.25rem;line-height:1.5;max-width:820px}
+.code{position:relative;margin:14px 0}
+pre{margin:0;background:var(--term);color:var(--tfg);font:13.5px/1.55 var(--mono);padding:16px 18px;border-radius:10px;overflow-x:auto}
+.copy{position:absolute;top:8px;right:8px;font:12px var(--sans);background:#272a4d;color:#e4e5f5;border:1px solid #3a3e6b;border-radius:6px;padding:4px 10px;cursor:pointer}
+.copy:hover{background:#3a3e6b}
+.c{color:var(--dim)}.pr{color:var(--ok)}.k{color:#b4b8ff}.hi{color:var(--hi);font-weight:700}.ok{color:var(--ok);font-weight:700}.md{color:var(--mid)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.me td{background:color-mix(in srgb,var(--ind) 9%,transparent)}
+table.hm{font-size:13.5px}
+table.hm th,table.hm td{text-align:center;border:1px solid var(--line);padding:7px 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.hm th[scope=row]{text-align:right}
+table.hm th{text-transform:none}
+table.hm td.s{color:#fff}@media (prefers-color-scheme:dark){table.hm td.s{color:inherit}}
+table.hm td.le{font-weight:700;box-shadow:inset 0 0 0 2px var(--fg)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+figure{margin:20px 0}
+figure img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fcfcfb;display:block}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+code{font-family:var(--mono);font-size:.88em}
+p code,li code,td code{background:var(--card);border:1px solid var(--line);padding:0 5px;border-radius:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.two>*{min-width:0}
+.code pre{padding-right:70px}
+@media (max-width:640px){.code pre{padding-top:40px;padding-right:18px}}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+ul.l li{margin:.4em 0}
+.cite{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.cite p{margin:0 0 .5em}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-size:14px}
+footer a{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="#"><svg viewBox="0 0 34 20" aria-hidden="true"><path d="M1 10h5l3-8 4 16 4-12 3 6 3-3h10" fill="none" stroke="#6366f1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>eegdrift</a>
+  <nav aria-label="Primary"><a href="#install">Install</a><a href="#rule">The rule</a><a href="#results">Results</a><a href="#cite">Cite</a><a href="https://github.com/EsmeAbha/eegdrift">GitHub</a></nav>
+</header>
+<main id="main">
+<div class="hero">
+  <span class="badge">Paper <b>provisionally accepted</b> · Journal of Neural Engineering</span>
+  <h1>Fix cross-session EEG drift <em>without labels</em>, and know when not to.</h1>
+  <p class="lede">EEG decoders break across sessions, and recalibrating them costs labelled data. eegdrift is a drop-in, label-free, causal adapter for scikit-learn, pyRiemann and PyTorch pipelines. It re-centres every covariance at a running Riemannian reference, and ships a diagnostic that tells you, before you deploy, when that adaptation will hurt.</p>
+  <div class="nums" role="group" aria-label="Headline results on BNCI 2014-001">
+    <div class="n"><b>+1.9 pts</b><span>4-class accuracy, session 1 → 2, adaptive μ = 64 (0.657 → 0.676)</span></div>
+    <div class="n"><b>9 / 9</b><span>subjects better, matching offline re-centring without look-ahead</span></div>
+    <div class="n bad"><b>−41 pts</b><span>worst loss when μ ≤ τ<sub>blk</sub>: 27 of 28 such settings lose accuracy</span></div>
+  </div>
+  <div class="btns"><a class="btn p" href="#install">Install</a><a class="btn" href="https://github.com/EsmeAbha/eegdrift">View on GitHub</a><a class="btn" href="#cite">Cite the paper</a></div>
+</div>
+
+<section id="install" aria-labelledby="h-install">
+  <h2 id="h-install">Install</h2>
+  <p>eegdrift isn't on PyPI yet. Install it from GitHub (Python 3.10 or newer). Core dependencies are numpy, scipy and scikit-learn.</p>
+  <div class="code"><pre><code>pip install "git+https://github.com/EsmeAbha/eegdrift"</code></pre><button class="copy" type="button">Copy</button></div>
+  <h3>Usage in five lines</h3>
+  <div class="code"><pre><code><span class="k">from</span> eegdrift <span class="k">import</span> ShrinkageCovariances, AdaptiveTangentSpace, block_structure_report
+<span class="k">from</span> sklearn.pipeline <span class="k">import</span> make_pipeline; <span class="k">from</span> sklearn.linear_model <span class="k">import</span> LogisticRegression
+print(block_structure_report(calibration_labels, memory=64))      <span class="c"># warns if 64 &lt;= tau_blk</span>
+clf = make_pipeline(ShrinkageCovariances(), AdaptiveTangentSpace(memory=64), LogisticRegression())
+clf.fit(X_session1, y_session1); y_hat = clf.predict(X_session2_in_time_order)  <span class="c"># no labels used</span></code></pre><button class="copy" type="button">Copy</button></div>
+  <p class="fine"><code>X</code> holds raw windows <code>(n_windows, n_channels, n_samples)</code>. If you already have covariances, drop <code>ShrinkageCovariances</code> and use <code>AdaptiveTangentSpace</code> in place of pyRiemann's <code>TangentSpace</code>.</p>
+</section>
+
+<section id="rule" aria-labelledby="h-rule">
+  <h2 id="h-rule">The rule</h2>
+  <p>A running reference with memory μ is a low-pass filter on the test stream. Session drift is slow. Class structure often isn't: cue-based protocols, self-paced tasks and closed-loop use produce contiguous blocks of one class.</p>
+  <blockquote class="rule">If μ ≤ τ<sub>blk</sub>, the median contiguous single-class block duration, the reference tracks task state instead of session drift. Re-centring then removes the class signal and accuracy falls.</blockquote>
+  <p><code>block_structure_report</code> computes τ<sub>blk</sub> from the protocol, the calibration session or logged events (no test labels needed) and warns. <code>recommend_memory</code> returns the smallest μ for which one block contributes at most 20% of the reference (μ ≈ 4.5 τ<sub>blk</sub>). From the shell it exits with status 2 when the risk is high, so it can gate CI:</p>
+<pre tabindex="0" aria-label="eegdrift check output"><code><span class="pr">$</span> eegdrift check --labels blocked_labels.txt --memory 8
+tau_blk (median block) = 20 windows over 72 blocks (longest 20)
+memory mu = 8 windows  (mu/tau_blk = 0.40)
+weight of current block in reference after one block = 0.92
+risk: <span class="hi">HIGH</span>  - memory is at or below the median class-block duration: your reference will
+track task state, not drift. Expect adaptation to hurt.
+recommended memory &gt;= 89.6 windows
+<span class="c"># exit status 2</span>
+
+<span class="pr">$</span> eegdrift recommend --labels blocked_labels.txt
+recommended memory &gt;= 89.6 windows</code></pre>
+  <p class="fine">A real run after <code>pip install</code> from GitHub, on a labels file with 72 class blocks of 20 trials.</p>
+  <h3>The 60-second tour (synthetic, no download)</h3>
+<pre tabindex="0" aria-label="quickstart output"><code><span class="pr">$</span> python examples/quickstart.py
+== session 2, interleaved
+  memory=    0.0  accuracy=0.500  diagnostic risk=none (fixed)
+  memory=    4.0  accuracy=0.997  diagnostic risk=<span class="md">moderate</span>
+  memory=    4.5  accuracy=0.997  diagnostic risk=<span class="ok">low</span>
+
+== session 2, blocks of 40
+  memory=    0.0  accuracy=0.533  diagnostic risk=none (fixed)
+  memory=    4.0  accuracy=0.620  diagnostic risk=<span class="hi">high</span>
+  memory=  179.3  accuracy=0.870  diagnostic risk=<span class="ok">low</span></code></pre>
+  <p class="fine">Same simulated drifting session decoded twice. Short memory is fine when classes interleave and loses accuracy when they come in blocks; the diagnostic flags it and the recommended memory recovers it.</p>
+</section>
+
+<section id="results" aria-labelledby="h-results">
+  <h2 id="h-results">Results on real EEG: BNCI 2014-001</h2>
+  <p>9 subjects, 22 channels, 4-class motor imagery, two sessions recorded on different days. Train on session 1, test on session 2, decoded <strong>in time order</strong>. Features are 8–30 Hz, Ledoit–Wolf covariances, tangent space and shrinkage LDA. Only the reference changes between methods.</p>
+  <h3>A. Natural trial order</h3>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Method</th><th scope="col">Accuracy (mean ± sd)</th><th scope="col">Δ vs fixed</th><th scope="col">Subjects better / worse</th></tr></thead>
+    <tbody>
+      <tr><td>No adaptation (fixed session-1 reference)</td><td class="r">0.657 ± 0.168</td><td class="r">+0.000</td><td class="r">–</td></tr>
+      <tr><td>Static Riemannian re-centring (offline, sees whole session 2)</td><td class="r">0.680 ± 0.171</td><td class="r">+0.022</td><td class="r">9 / 0</td></tr>
+      <tr><td>Euclidean alignment (offline, sees whole session 2)</td><td class="r">0.679 ± 0.172</td><td class="r">+0.021</td><td class="r">9 / 0</td></tr>
+      <tr><td>Adaptive TTA, Riemannian, μ = 1</td><td class="r">0.573 ± 0.127</td><td class="r">−0.084</td><td class="r">0 / 9</td></tr>
+      <tr><td>Adaptive TTA, Riemannian, μ = 16</td><td class="r">0.671 ± 0.168</td><td class="r">+0.013</td><td class="r">8 / 1</td></tr>
+      <tr class="me"><td><strong>Adaptive TTA, Riemannian, μ = 64 (causal, label-free)</strong></td><td class="r"><strong>0.676 ± 0.170</strong></td><td class="r"><strong>+0.019</strong></td><td class="r"><strong>9 / 0</strong></td></tr>
+      <tr><td>Adaptive TTA, Riemannian, μ = 256</td><td class="r">0.674 ± 0.169</td><td class="r">+0.017</td><td class="r">9 / 0</td></tr>
+    </tbody>
+  </table></div>
+  <p class="fine">A subset of the 14 rows. The full table and per-subject accuracies are in the <a href="https://github.com/EsmeAbha/eegdrift#a-natural-trial-order-τ_blk--1-trial">README</a> and <a href="https://github.com/EsmeAbha/eegdrift/tree/main/results">results/</a>.</p>
+
+  <h3>B. The gain flips sign when μ ≤ τ<sub>blk</sub></h3>
+  <p>Session 2 re-ordered into contiguous class blocks (each class keeps its own temporal order, so slow drift is preserved). Cells give the mean accuracy gain over no adaptation, across subjects and 3 random block orders. Outlined cells have μ ≤ τ<sub>blk</sub>.</p>
+  <div class="tw"><table class="hm" aria-describedby="hm-note">
+<caption class="sr">Mean accuracy gain of adaptation over no adaptation, by class-block length (rows) and reference memory (columns)</caption>
+<thead><tr><th scope="col">τ<sub>blk</sub> (trials)</th><th scope="col">μ=1</th><th scope="col">μ=2</th><th scope="col">μ=4</th><th scope="col">μ=8</th><th scope="col">μ=16</th><th scope="col">μ=32</th><th scope="col">μ=64</th><th scope="col">μ=128</th><th scope="col">μ=256</th><th scope="col">μ=inf</th><th scope="col">μ = recommended</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td class="le" style="background:rgba(var(--pos),0.00)">+0.003</td><td style="background:rgba(var(--pos),0.07)">+0.031</td><td style="background:rgba(var(--pos),0.07)">+0.033</td><td style="background:rgba(var(--pos),0.06)">+0.027</td><td style="background:rgba(var(--pos),0.05)">+0.023</td><td style="background:rgba(var(--pos),0.04)">+0.019</td><td style="background:rgba(var(--pos),0.04)">+0.019</td><td style="background:rgba(var(--pos),0.03)">+0.016</td><td style="background:rgba(var(--pos),0.04)">+0.017</td><td style="background:rgba(var(--pos),0.05)">+0.025</td><td>+0.034 (μ≈4)</td></tr>
+<tr><th scope="row">2</th><td class="le" style="background:rgba(var(--neg),0.26)">−0.120</td><td class="le" style="background:rgba(var(--neg),0.09)">−0.041</td><td style="background:rgba(var(--pos),0.01)">+0.005</td><td style="background:rgba(var(--pos),0.05)">+0.021</td><td style="background:rgba(var(--pos),0.05)">+0.021</td><td style="background:rgba(var(--pos),0.04)">+0.020</td><td style="background:rgba(var(--pos),0.04)">+0.019</td><td style="background:rgba(var(--pos),0.03)">+0.016</td><td style="background:rgba(var(--pos),0.04)">+0.017</td><td style="background:rgba(var(--pos),0.05)">+0.022</td><td>+0.022 (μ≈9)</td></tr>
+<tr><th scope="row">4</th><td class="le" style="background:rgba(var(--neg),0.55)">−0.257</td><td class="le" style="background:rgba(var(--neg),0.34)">−0.159</td><td class="le" style="background:rgba(var(--neg),0.13)">−0.061</td><td style="background:rgba(var(--neg),0.00)">−0.004</td><td style="background:rgba(var(--pos),0.03)">+0.014</td><td style="background:rgba(var(--pos),0.04)">+0.019</td><td style="background:rgba(var(--pos),0.04)">+0.019</td><td style="background:rgba(var(--pos),0.03)">+0.016</td><td style="background:rgba(var(--pos),0.03)">+0.016</td><td style="background:rgba(var(--pos),0.04)">+0.019</td><td>+0.015 (μ≈18)</td></tr>
+<tr><th scope="row">8</th><td class="le s" style="background:rgba(var(--neg),0.73)">−0.339</td><td class="le" style="background:rgba(var(--neg),0.59)">−0.277</td><td class="le" style="background:rgba(var(--neg),0.36)">−0.169</td><td class="le" style="background:rgba(var(--neg),0.15)">−0.072</td><td style="background:rgba(var(--neg),0.03)">−0.013</td><td style="background:rgba(var(--pos),0.02)">+0.010</td><td style="background:rgba(var(--pos),0.03)">+0.013</td><td style="background:rgba(var(--pos),0.03)">+0.016</td><td style="background:rgba(var(--pos),0.03)">+0.016</td><td style="background:rgba(var(--pos),0.03)">+0.015</td><td>+0.011 (μ≈36)</td></tr>
+<tr><th scope="row">16</th><td class="le s" style="background:rgba(var(--neg),0.80)">−0.375</td><td class="le s" style="background:rgba(var(--neg),0.72)">−0.335</td><td class="le" style="background:rgba(var(--neg),0.57)">−0.266</td><td class="le" style="background:rgba(var(--neg),0.36)">−0.167</td><td class="le" style="background:rgba(var(--neg),0.15)">−0.072</td><td style="background:rgba(var(--neg),0.04)">−0.019</td><td style="background:rgba(var(--pos),0.02)">+0.009</td><td style="background:rgba(var(--pos),0.03)">+0.016</td><td style="background:rgba(var(--pos),0.03)">+0.016</td><td style="background:rgba(var(--neg),0.00)">−0.001</td><td>+0.010 (μ≈72)</td></tr>
+<tr><th scope="row">36</th><td class="le s" style="background:rgba(var(--neg),0.86)">−0.403</td><td class="le s" style="background:rgba(var(--neg),0.84)">−0.390</td><td class="le s" style="background:rgba(var(--neg),0.75)">−0.350</td><td class="le" style="background:rgba(var(--neg),0.63)">−0.292</td><td class="le" style="background:rgba(var(--neg),0.43)">−0.201</td><td class="le" style="background:rgba(var(--neg),0.21)">−0.100</td><td style="background:rgba(var(--neg),0.06)">−0.027</td><td style="background:rgba(var(--pos),0.00)">+0.004</td><td style="background:rgba(var(--pos),0.03)">+0.012</td><td style="background:rgba(var(--neg),0.07)">−0.031</td><td>+0.009 (μ≈161)</td></tr>
+<tr><th scope="row">72</th><td class="le s" style="background:rgba(var(--neg),0.89)">−0.413</td><td class="le s" style="background:rgba(var(--neg),0.87)">−0.404</td><td class="le s" style="background:rgba(var(--neg),0.82)">−0.383</td><td class="le s" style="background:rgba(var(--neg),0.75)">−0.352</td><td class="le" style="background:rgba(var(--neg),0.64)">−0.300</td><td class="le" style="background:rgba(var(--neg),0.45)">−0.212</td><td class="le" style="background:rgba(var(--neg),0.22)">−0.104</td><td style="background:rgba(var(--neg),0.07)">−0.032</td><td style="background:rgba(var(--pos),0.00)">−0.000</td><td style="background:rgba(var(--neg),0.21)">−0.097</td><td>+0.003 (μ≈323)</td></tr>
+</tbody>
+  </table></div>
+  <div class="legend" id="hm-note"><span><i style="background:rgb(var(--pos))"></i>adaptation helps</span><span><i style="background:rgb(var(--neg))"></i>adaptation hurts</span><span><i style="box-shadow:inset 0 0 0 2px var(--fg)"></i>μ ≤ τ<sub>blk</sub> (eegdrift warns)</span><span>4-class task, chance = 0.25</span></div>
+  <figure>
+    <img src="gain_vs_ratio.png" width="1110" height="600" alt="Line plot: accuracy gain against the ratio mu over tau_blk. Curves for all block lengths collapse onto one curve that is strongly negative below ratio 1 and near zero or slightly positive above it." loading="lazy" decoding="async">
+    <figcaption>The curves collapse onto the single variable μ/τ<sub>blk</sub>: the paper's claim, reproduced on a public dataset.</figcaption>
+  </figure>
+</section>
+
+<section id="honest" aria-labelledby="h-honest">
+  <h2 id="h-honest">Honest reading</h2>
+  <ul class="l">
+    <li><strong>On natural trial order the gain is small.</strong> Causal adaptation adds +0.019, about the same as offline re-centring (+0.022) and Euclidean alignment (+0.021), which see all of session 2 in advance. eegdrift matches them online, without labels or look-ahead.</li>
+    <li><strong>The big effect is the failure mode.</strong> With μ ≤ τ<sub>blk</sub>, mean gain is −0.24 and the worst cell is −0.41.</li>
+    <li><strong>Following the rule works on blocked streams:</strong> <code>recommend_memory</code> gives a non-negative gain at every block length (+0.003 to +0.034).</li>
+    <li><strong>The rule is necessary, not sufficient.</strong> On natural order it allows μ ≈ 4.5, which gave −0.003. On this dataset μ ≥ 16 trials was needed for a consistent gain. That floor was observed, not derived.</li>
+    <li><strong>Infinite memory isn't safe with long blocks</strong> (−0.097 at τ<sub>blk</sub> = 72).</li>
+    <li>Real-data evidence here is one dataset and one feature pipeline. The paper's cohorts, model and movement-intent task are not reproduced in this repo. Not a medical device.</li>
+  </ul>
+  <h3>Also in the box</h3>
+  <div class="two">
+    <ul class="l">
+      <li><code>ExponentialReference</code> / <code>WindowedReference</code> with Riemannian, log-Euclidean or Euclidean means</li>
+      <li><code>AdaptiveTangentSpace</code>, with <code>partial_transform</code> for chunked online decoding</li>
+      <li>Baselines: <code>FixedTangentSpace</code>, <code>StaticRecentering</code> (Zanini et al. 2018), <code>EuclideanAlignment</code> (He &amp; Wu 2019)</li>
+    </ul>
+    <ul class="l">
+      <li>A scipy-only BNCI 2014-001 loader (no MNE or MOABB needed)</li>
+      <li>A PyTorch fusion example: 0.649 → 0.665 mean accuracy, 8/1 subjects, single seed, untuned</li>
+      <li>An Agent Skill and Claude Code plugin (<code>/eeg-adapt-check</code>) that audits your pipeline and runs the τ<sub>blk</sub> check</li>
+    </ul>
+  </div>
+  <div class="code"><pre><code>python experiments/bnci2014_001.py --data-dir &lt;folder&gt;   <span class="c"># downloads ~770 MB once</span>
+python experiments/make_report.py                        <span class="c"># tables + figures + README</span></code></pre><button class="copy" type="button">Copy</button></div>
+</section>
+
+<section id="cite" aria-labelledby="h-cite">
+  <h2 id="h-cite">Paper and citation</h2>
+  <div class="cite">
+    <p>Esm-E Moula Chowdhury Abha et al. <em>Adaptive tangent-space features for cross-session EEG movement-intent decoding under temporally structured test streams.</em> Journal of Neural Engineering (provisionally accepted).</p>
+    <p class="fine">The co-author list and DOI will be added on publication. Paper code: <a href="https://github.com/wshuv-o/calmnet">github.com/wshuv-o/calmnet</a>. Software citation: <a href="https://github.com/EsmeAbha/eegdrift/blob/main/CITATION.cff">CITATION.cff</a>.</p>
+  </div>
+  <div class="code"><pre><code>@software{eegdrift,
+  author  = {Chowdhury Abha, Esm-E Moula},
+  title   = {eegdrift: label-free test-time adaptation for EEG decoders on the SPD manifold},
+  version = {0.1.0},
+  year    = {2026},
+  url     = {https://github.com/EsmeAbha/eegdrift},
+  license = {MIT}
+}</code></pre><button class="copy" type="button">Copy</button></div>
+</section>
+</main>
+<footer>
+  <p>eegdrift by <a href="https://github.com/EsmeAbha">Esm-E Moula Chowdhury Abha</a> · <a href="https://github.com/EsmeAbha/eegdrift/blob/main/LICENSE">MIT licence</a> · <a href="https://github.com/EsmeAbha/eegdrift">Source on GitHub</a> · <a href="https://github.com/EsmeAbha/eegdrift/issues">Issues</a> · <a href="https://github.com/EsmeAbha/eegdrift/blob/main/CONTRIBUTING.md">Contributing</a></p>
+  <p>Data: BNCI 2014-001 (BCI Competition IV 2a; Tangermann et al., 2012).</p>
+</footer>
+</div>
+<p class="sr" aria-live="polite" id="live"></p>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){navigator.clipboard.writeText(b.parentNode.querySelector('code').innerText).then(function(){b.textContent='Copied';document.getElementById('live').textContent='Copied to clipboard';setTimeout(function(){b.textContent='Copy'},1500)},function(){b.textContent='Select text'})})});
+</script>
+</body>
+</html>
