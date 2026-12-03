@@ -7,7 +7,7 @@
 [![CI](https://github.com/EsmeAbha/eegdrift/actions/workflows/ci.yml/badge.svg)](https://github.com/EsmeAbha/eegdrift/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Python](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue.svg)
-![Paper](https://img.shields.io/badge/paper-under%20review%20(J.%20Neural%20Eng.)-orange.svg)
+![Paper](https://img.shields.io/badge/paper-provisionally%20accepted%20(J.%20Neural%20Eng.)-green.svg)
 
 ![Adaptation gain vs reference memory and class-block duration](docs/figures/gain_heatmap.png)
 
@@ -45,12 +45,11 @@ On BNCI 2014-001 (9 subjects, session 1 → session 2, 3 random block orders per
 ## Install
 
 ```bash
-pip install eegdrift              # core: numpy, scipy, scikit-learn
-pip install "eegdrift[demo]"      # + matplotlib for the figures
+pip install "git+https://github.com/EsmeAbha/eegdrift"            # core: numpy, scipy, scikit-learn
+pip install "eegdrift[demo] @ git+https://github.com/EsmeAbha/eegdrift"   # + matplotlib for the figures
 ```
 
-Until the first PyPI release, install from source:
-`pip install git+https://github.com/EsmeAbha/eegdrift`.
+Not on PyPI yet; once released, `pip install eegdrift` will work.
 
 ## Usage (5 lines)
 
